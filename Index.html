@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roadmap · Universidad de Artes y Oficios</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f1923;
+    --ink2: #2a3a4a;
+    --paper: #f4f1eb;
+    --paper2: #eae6de;
+    --paper3: #ddd8ce;
+    --gold: #c8922a;
+    --gold2: #e8b84b;
+    --blue: #1e4d8c;
+    --blue2: #2d6ab5;
+    --green: #1a6642;
+    --red: #8c2a1e;
+    --todo-bg: #f0ede5;
+    --todo-border: #c4bfb3;
+    --doing-bg: #e8f0fb;
+    --doing-border: #5a8fd4;
+    --done-bg: #e2f4eb;
+    --done-border: #3a9e6a;
+    --card-shadow: 0 2px 12px rgba(15,25,35,0.08);
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    color: #fff;
+    padding: 28px 36px 24px;
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 20px;
+    border-bottom: 3px solid var(--gold);
+  }
+  .header-left h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em;
+    color: #fff;
+  }
+  .header-left span {
+    font-size: 0.78rem; color: #8a9bb0; letter-spacing: .08em; text-transform: uppercase;
+  }
+  .header-stats {
+    display: flex; gap: 20px;
+  }
+  .stat-pill {
+    display: flex; flex-direction: column; align-items: center;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 8px; padding: 8px 16px;
+    min-width: 70px;
+  }
+  .stat-pill .num {
+    font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800;
+    line-height: 1;
+  }
+  .stat-pill .lbl { font-size: 0.65rem; color: #8a9bb0; text-transform: uppercase; letter-spacing: .06em; margin-top: 3px; }
+  .stat-pill.done .num { color: #5dd68a; }
+  .stat-pill.doing .num { color: var(--gold2); }
+  .stat-pill.todo .num { color: #8a9bb0; }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    background: var(--ink2);
+    padding: 10px 36px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .progress-track {
+    flex: 1; height: 7px; background: rgba(255,255,255,.1); border-radius: 10px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2));
+    border-radius: 10px; transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-label { font-size: 0.72rem; color: #8a9bb0; white-space: nowrap; font-weight: 500; }
+  .progress-pct { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--gold2); font-size: 0.9rem; min-width: 38px; text-align: right; }
+
+  /* FILTERS */
+  .toolbar {
+    padding: 18px 36px 0;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .filter-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .08em; color: #6a7a8a; font-weight: 500; margin-right: 4px; }
+  .filter-btn {
+    border: 1.5px solid var(--paper3); background: #fff; border-radius: 20px;
+    padding: 5px 14px; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 500;
+    cursor: pointer; transition: all .18s; color: var(--ink2);
+  }
+  .filter-btn:hover { border-color: var(--blue2); color: var(--blue2); }
+  .filter-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .filter-btn.f-todo.active { background: #5a6575; border-color: #5a6575; }
+  .filter-btn.f-doing.active { background: var(--blue); border-color: var(--blue); }
+  .filter-btn.f-done.active { background: var(--green); border-color: var(--green); }
+
+  .search-wrap { margin-left: auto; position: relative; }
+  .search-wrap input {
+    border: 1.5px solid var(--paper3); background: #fff; border-radius: 20px;
+    padding: 6px 14px 6px 34px; font-family: 'DM Sans', sans-serif; font-size: 0.8rem;
+    width: 200px; color: var(--ink); outline: none; transition: border .18s;
+  }
+  .search-wrap input:focus { border-color: var(--blue2); }
+  .search-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); opacity: .4; }
+
+  /* MAIN LAYOUT */
+  .main { padding: 24px 36px 0; }
+
+  /* WEEK SECTION */
+  .week-section { margin-bottom: 32px; }
+  .week-header {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+    padding-bottom: 10px; border-bottom: 2px solid var(--paper3);
+  }
+  .week-badge {
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.7rem;
+    text-transform: uppercase; letter-spacing: .12em;
+    padding: 4px 12px; border-radius: 4px; color: #fff;
+  }
+  .w1 .week-badge { background: var(--blue); }
+  .w2 .week-badge { background: #3a5a9a; }
+  .w3 .week-badge { background: var(--green); }
+  .w4 .week-badge { background: #5a2d82; }
+  .week-title {
+    font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--ink);
+  }
+  .week-sub { font-size: 0.76rem; color: #7a8a9a; margin-left: auto; }
+  .week-mini-bar {
+    height: 4px; background: var(--paper3); border-radius: 10px; overflow: hidden; width: 80px;
+  }
+  .week-mini-fill { height: 100%; border-radius: 10px; background: var(--gold); transition: width .4s; }
+
+  /* TASK CARDS GRID */
+  .tasks-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px;
+  }
+
+  /* TASK CARD */
+  .task-card {
+    background: #fff; border-radius: var(--radius);
+    border: 1.5px solid var(--paper3);
+    box-shadow: var(--card-shadow);
+    padding: 16px 18px 14px;
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+    cursor: pointer;
+    position: relative; overflow: hidden;
+  }
+  .task-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(15,25,35,.12); }
+  .task-card.status-todo { border-left: 4px solid var(--todo-border); }
+  .task-card.status-doing { border-left: 4px solid var(--doing-border); }
+  .task-card.status-done { border-left: 4px solid var(--done-border); opacity: .85; }
+  .task-card.status-done .task-title { text-decoration: line-through; opacity: .6; }
+
+  .card-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px;
+  }
+  .task-emoji { font-size: 1.3rem; line-height: 1; flex-shrink: 0; margin-top: 1px; }
+  .task-title {
+    font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.88rem;
+    color: var(--ink); line-height: 1.4; flex: 1;
+  }
+
+  /* STATUS CYCLE BUTTON */
+  .status-btn {
+    flex-shrink: 0; border: none; cursor: pointer;
+    border-radius: 6px; padding: 3px 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.68rem; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase; transition: all .15s;
+    white-space: nowrap;
+  }
+  .status-todo .status-btn { background: var(--todo-bg); color: #5a6575; border: 1px solid var(--todo-border); }
+  .status-doing .status-btn { background: var(--doing-bg); color: var(--blue); border: 1px solid var(--doing-border); }
+  .status-done .status-btn { background: var(--done-bg); color: var(--green); border: 1px solid var(--done-border); }
+  .status-btn:hover { filter: brightness(.93); }
+
+  .card-meta {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px;
+  }
+  .meta-chip {
+    font-size: 0.68rem; border-radius: 4px; padding: 2px 8px; font-weight: 500;
+    border: 1px solid transparent;
+  }
+  .chip-responsible { background: #eef3fb; color: var(--blue); border-color: #c5d8f5; }
+  .chip-priority-alta { background: #fde8e8; color: var(--red); border-color: #f2b8b8; }
+  .chip-priority-media { background: #fef5e0; color: #8a5a00; border-color: #f5d98a; }
+  .chip-priority-baja { background: #e8f5ee; color: var(--green); border-color: #a8dcc0; }
+
+  .card-notes {
+    font-size: 0.74rem; color: #7a8a9a; margin-top: 8px; line-height: 1.4;
+    padding-top: 8px; border-top: 1px solid var(--paper2);
+    font-style: italic;
+  }
+
+  /* NEW TASK BUTTON */
+  .add-task-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: none; border: 1.5px dashed var(--paper3);
+    border-radius: var(--radius); padding: 14px 18px;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.82rem;
+    color: #8a9ab0; transition: all .18s; width: 100%;
+  }
+  .add-task-btn:hover { border-color: var(--blue2); color: var(--blue2); background: #f0f5fb; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(15,25,35,.55); backdrop-filter: blur(3px);
+    z-index: 200; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; padding: 28px 30px;
+    width: 100%; max-width: 440px; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    animation: modalIn .2s ease;
+  }
+  @keyframes modalIn { from { opacity:0; transform: scale(.96) translateY(12px); } to { opacity:1; transform: none; } }
+  .modal h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 18px; color: var(--ink); }
+  .modal label { display: block; font-size: 0.76rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #6a7a8a; margin-bottom: 5px; }
+  .modal input, .modal select, .modal textarea {
+    width: 100%; border: 1.5px solid var(--paper3); border-radius: 7px;
+    padding: 8px 12px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+    color: var(--ink); margin-bottom: 14px; outline: none; transition: border .15s;
+    background: #fafaf8;
+  }
+  .modal input:focus, .modal select:focus, .modal textarea:focus { border-color: var(--blue2); }
+  .modal textarea { min-height: 60px; resize: vertical; }
+  .modal-btns { display: flex; gap: 10px; margin-top: 4px; }
+  .btn-primary {
+    flex: 1; background: var(--ink); color: #fff; border: none; border-radius: 7px;
+    padding: 10px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.82rem;
+    cursor: pointer; letter-spacing: .04em; transition: background .15s;
+  }
+  .btn-primary:hover { background: var(--blue); }
+  .btn-cancel {
+    background: var(--paper); color: var(--ink2); border: 1.5px solid var(--paper3);
+    border-radius: 7px; padding: 10px 18px; font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem; cursor: pointer; transition: background .15s;
+  }
+  .btn-cancel:hover { background: var(--paper2); }
+
+  /* HIDDEN */
+  .hidden { display: none !important; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center; padding: 40px 20px; color: #9aabb8;
+    font-size: 0.85rem; font-style: italic;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 28px; right: 28px; z-index: 999;
+    background: var(--ink); color: #fff; border-radius: 8px;
+    padding: 10px 20px; font-size: 0.82rem; font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    transform: translateY(20px); opacity: 0;
+    transition: all .25s cubic-bezier(.4,0,.2,1);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 600px) {
+    header, .progress-bar-wrap, .toolbar, .main { padding-left: 16px; padding-right: 16px; }
+    .header-stats { display: none; }
+    .tasks-grid { grid-template-columns: 1fr; }
+    .search-wrap { width: 100%; margin-left: 0; }
+    .search-wrap input { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Roadmap · Universidad de Artes y Oficios</h1>
+    <span>Marzo 2026 &nbsp;·&nbsp; 25 días</span>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill todo"><span class="num" id="stat-todo">0</span><span class="lbl">Sin empezar</span></div>
+    <div class="stat-pill doing"><span class="num" id="stat-doing">0</span><span class="lbl">En proceso</span></div>
+    <div class="stat-pill done"><span class="num" id="stat-done">0</span><span class="lbl">Listo</span></div>
+  </div>
+</header>
+
+<div class="progress-bar-wrap">
+  <span class="progress-label">Progreso total</span>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <span class="progress-pct" id="progress-pct">0%</span>
+</div>
+
+<div class="toolbar">
+  <span class="filter-label">Filtrar</span>
+  <button class="filter-btn active" onclick="setFilter('all', this)">Todas</button>
+  <button class="filter-btn f-todo" onclick="setFilter('todo', this)">Sin empezar</button>
+  <button class="filter-btn f-doing" onclick="setFilter('doing', this)">En proceso</button>
+  <button class="filter-btn f-done" onclick="setFilter('done', this)">Listo ✓</button>
+  <div class="search-wrap">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="search-input" placeholder="Buscar tarea..." oninput="renderAll()">
+  </div>
+</div>
+
+<div class="main" id="main-content"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <h3 id="modal-title">Nueva Tarea</h3>
+    <label>Tarea</label>
+    <input type="text" id="m-task" placeholder="Descripción de la tarea...">
+    <label>Responsable</label>
+    <input type="text" id="m-responsible" placeholder="Nombre / equipo">
+    <label>Prioridad</label>
+    <select id="m-priority">
+      <option value="Alta">Alta</option>
+      <option value="Media" selected>Media</option>
+      <option value="Baja">Baja</option>
+    </select>
+    <label>Semana</label>
+    <select id="m-week">
+      <option value="0">Semana 1 – Organización y Base Institucional</option>
+      <option value="1">Semana 2 – Memoria Institucional y Reporting</option>
+      <option value="2">Semana 3 – Universidad de Artes y Oficios</option>
+      <option value="3">Semana 4 – Comunicación y Tecnología</option>
+    </select>
+    <label>Notas (opcional)</label>
+    <textarea id="m-notes" placeholder="Contexto, dependencias..."></textarea>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="saveTask()">Guardar tarea</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const WEEKS = [
+  { key: 'w1', label: 'Semana 1', title: 'Organización y Base Institucional', cls: 'w1' },
+  { key: 'w2', label: 'Semana 2', title: 'Memoria Institucional y Reporting', cls: 'w2' },
+  { key: 'w3', label: 'Semana 3', title: 'Universidad de Artes y Oficios', cls: 'w3' },
+  { key: 'w4', label: 'Semana 4', title: 'Comunicación y Tecnología', cls: 'w4' },
+];
+
+const INITIAL_TASKS = [
+  // Semana 1
+  { id: 1, week: 0, emoji: '📅', task: 'Volcar todos los pendientes en un calendario central', responsible: 'Nicole + Jazmín', priority: 'Alta', status: 'todo', notes: 'Base para todo el roadmap' },
+  { id: 2, week: 0, emoji: '👤', task: 'Asignar responsables y fechas tentativas por proyecto', responsible: 'Nicole + Jazmín', priority: 'Alta', status: 'todo', notes: 'Integrar a ClickUp' },
+  { id: 3, week: 0, emoji: '📂', task: 'Revisar estructura de ClickUp: tareas activas, carpetas, enlaces', responsible: 'Jazmín', priority: 'Alta', status: 'todo', notes: 'Depende de esta para organizar' },
+  { id: 4, week: 0, emoji: '📋', task: 'Actualizar Excel de "Pendientes HxN" con CVs actualizados', responsible: 'Jazmín', priority: 'Alta', status: 'todo', notes: 'Clave para fondos y convocatorias' },
+  { id: 5, week: 0, emoji: '🗂️', task: 'Organizar carpeta institucional de perfiles', responsible: 'Jazmín', priority: 'Media', status: 'todo', notes: 'Delegar compilación al equipo' },
+  // Semana 2
+  { id: 6, week: 1, emoji: '📝', task: 'Recopilar proyectos ejecutados del año anterior', responsible: 'Nicole + Jazmín', priority: 'Alta', status: 'todo', notes: 'Bloquear 2 días completos' },
+  { id: 7, week: 1, emoji: '🌐', task: 'Documentar alianzas y eventos internacionales (ONU, HLPF, CSocD)', responsible: 'Nicole + Jazmín', priority: 'Alta', status: 'todo', notes: 'Incluir fechas y evidencias' },
+  { id: 8, week: 1, emoji: '📚', task: 'Registrar capacitaciones realizadas (comunidades, talleres)', responsible: 'Nicole', priority: 'Alta', status: 'todo', notes: 'Base para reporte artesanos' },
+  { id: 9, week: 1, emoji: '📊', task: 'Identificar personas activas y áreas para el organigrama', responsible: 'Nicole + Jazmín', priority: 'Media', status: 'todo', notes: 'Mapear grupos de trabajo' },
+  { id: 10, week: 1, emoji: '🗺️', task: 'Crear organigrama institucional actualizado', responsible: 'Jazmín', priority: 'Media', status: 'todo', notes: 'Canva o Miro' },
+  // Semana 3
+  { id: 11, week: 2, emoji: '📁', task: 'Actualizar carpeta de bienvenida y manual interno', responsible: 'Nicole', priority: 'Alta', status: 'todo', notes: 'Prioridad muy alta' },
+  { id: 12, week: 2, emoji: '🎥', task: 'Revisar y actualizar videos promocionales', responsible: 'Nicole', priority: 'Alta', status: 'todo', notes: 'Seleccionar clips relevantes' },
+  { id: 13, week: 2, emoji: '📖', task: 'Actualizar manual de capacitadores y guía de alumnos', responsible: 'Nicole', priority: 'Alta', status: 'todo', notes: 'Versión lista para comunidades' },
+  { id: 14, week: 2, emoji: '🗒️', task: 'Documentar lista de espera de comunidades (Mika Sabaya, Efraín Martel, Fundación Rewilding)', responsible: 'Nicole', priority: 'Alta', status: 'todo', notes: 'Registro formal' },
+  { id: 15, week: 2, emoji: '📸', task: 'Compilar reporte de artesanos: fotos, proyectos, clips, referencias', responsible: 'Nicole', priority: 'Media', status: 'todo', notes: 'Delegar recopilación de fotos' },
+  // Semana 4
+  { id: 16, week: 3, emoji: '🌐', task: 'Seleccionar equipo visible en página web y revisar perfiles', responsible: 'Nicole', priority: 'Alta', status: 'todo', notes: 'Lista final del equipo institucional' },
+  { id: 17, week: 3, emoji: '📘', task: 'Revisar y actualizar el handbook institucional', responsible: 'Nicole', priority: 'Alta', status: 'todo', notes: 'Versión final' },
+  { id: 18, week: 3, emoji: '⚙️', task: 'Enviar objetivos al grupo de IA (CIPAX) y definir responsable', responsible: 'Adriana', priority: 'Alta', status: 'todo', notes: 'Depende de Adriana' },
+  { id: 19, week: 3, emoji: '☁️', task: 'Planificar migración a Google Workspace y limpieza del Drive', responsible: 'Adriana + Equipo', priority: 'Media', status: 'todo', notes: 'Plan de infraestructura' },
+  { id: 20, week: 3, emoji: '🤖', task: 'Definir integración de IA y modernización de Moodle', responsible: 'Adriana + CIPAX', priority: 'Media', status: 'todo', notes: 'Coordinación externa' },
+  { id: 21, week: 3, emoji: '🎬', task: 'Grabar/seleccionar video de capacitación ClickUp y distribuirlo', responsible: 'Equipo', priority: 'Media', status: 'todo', notes: 'Distribuir al equipo completo' },
+];
+
+// Load from storage or use initial
+let tasks = [];
+let editingId = null;
+let currentFilter = 'all';
+
+async function loadTasks() {
+  try {
+    const result = await window.storage.get('uao-tasks');
+    if (result && result.value) {
+      tasks = JSON.parse(result.value);
+    } else {
+      tasks = JSON.parse(JSON.stringify(INITIAL_TASKS));
+      await saveTasks();
+    }
+  } catch(e) {
+    tasks = JSON.parse(JSON.stringify(INITIAL_TASKS));
+  }
+  renderAll();
+}
+
+async function saveTasks() {
+  try {
+    await window.storage.set('uao-tasks', JSON.stringify(tasks));
+  } catch(e) {}
+}
+
+function nextStatus(current) {
+  return current === 'todo' ? 'doing' : current === 'doing' ? 'done' : 'todo';
+}
+
+function statusLabel(s) {
+  return s === 'todo' ? 'Sin empezar' : s === 'doing' ? 'En proceso' : '✓ Listo';
+}
+
+function cycleStatus(id) {
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  t.status = nextStatus(t.status);
+  saveTasks();
+  renderAll();
+  showToast(t.status === 'done' ? '✓ Marcada como lista' : t.status === 'doing' ? '⏳ En proceso' : '○ Sin empezar');
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAll();
+}
+
+function openNewModal(weekIdx) {
+  editingId = null;
+  document.getElementById('modal-title').textContent = 'Nueva Tarea';
+  document.getElementById('m-task').value = '';
+  document.getElementById('m-responsible').value = '';
+  document.getElementById('m-priority').value = 'Media';
+  document.getElementById('m-week').value = weekIdx;
+  document.getElementById('m-notes').value = '';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal-overlay')) return;
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function saveTask() {
+  const taskVal = document.getElementById('m-task').value.trim();
+  if (!taskVal) { document.getElementById('m-task').focus(); return; }
+  if (editingId) {
+    const t = tasks.find(t => t.id === editingId);
+    if (t) {
+      t.task = taskVal;
+      t.responsible = document.getElementById('m-responsible').value.trim() || '—';
+      t.priority = document.getElementById('m-priority').value;
+      t.week = parseInt(document.getElementById('m-week').value);
+      t.notes = document.getElementById('m-notes').value.trim();
+    }
+    showToast('✏️ Tarea actualizada');
+  } else {
+    const newId = Math.max(0, ...tasks.map(t => t.id)) + 1;
+    tasks.push({
+      id: newId,
+      week: parseInt(document.getElementById('m-week').value),
+      emoji: '📌',
+      task: taskVal,
+      responsible: document.getElementById('m-responsible').value.trim() || '—',
+      priority: document.getElementById('m-priority').value,
+      status: 'todo',
+      notes: document.getElementById('m-notes').value.trim(),
+    });
+    showToast('✚ Tarea agregada');
+  }
+  saveTasks();
+  document.getElementById('modal-overlay').classList.remove('open');
+  renderAll();
+}
+
+function renderAll() {
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const main = document.getElementById('main-content');
+  main.innerHTML = '';
+
+  let totalDone = 0, totalDoing = 0, totalTodo = 0;
+
+  WEEKS.forEach((week, wi) => {
+    let weekTasks = tasks.filter(t => t.week === wi);
+
+    // Week progress
+    const wDone = weekTasks.filter(t => t.status === 'done').length;
+    const wTotal = weekTasks.length;
+
+    // Apply filters
+    if (currentFilter !== 'all') weekTasks = weekTasks.filter(t => t.status === currentFilter);
+    if (search) weekTasks = weekTasks.filter(t => t.task.toLowerCase().includes(search) || (t.responsible||'').toLowerCase().includes(search) || (t.notes||'').toLowerCase().includes(search));
+
+    const section = document.createElement('div');
+    section.className = `week-section ${week.cls}`;
+
+    // Week header
+    const wh = document.createElement('div');
+    wh.className = 'week-header';
+    wh.innerHTML = `
+      <span class="week-badge">${week.label}</span>
+      <span class="week-title">${week.title}</span>
+      <div class="week-mini-bar"><div class="week-mini-fill" style="width:${wTotal?Math.round(wDone/wTotal*100):0}%"></div></div>
+      <span class="week-sub">${wDone}/${wTotal} listas</span>
+    `;
+    section.appendChild(wh);
+
+    const grid = document.createElement('div');
+    grid.className = 'tasks-grid';
+
+    if (weekTasks.length === 0 && (currentFilter !== 'all' || search)) {
+      grid.innerHTML = '<div class="empty-state">No hay tareas con este filtro en esta semana.</div>';
+    } else {
+      weekTasks.forEach(t => {
+        const card = document.createElement('div');
+        card.className = `task-card status-${t.status}`;
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="task-emoji">${t.emoji}</span>
+            <span class="task-title">${t.task}</span>
+            <button class="status-btn" onclick="event.stopPropagation(); cycleStatus(${t.id})">${statusLabel(t.status)}</button>
+          </div>
+          <div class="card-meta">
+            ${t.responsible ? `<span class="meta-chip chip-responsible">👤 ${t.responsible}</span>` : ''}
+            <span class="meta-chip chip-priority-${t.priority.toLowerCase()}">${t.priority}</span>
+          </div>
+          ${t.notes ? `<div class="card-notes">${t.notes}</div>` : ''}
+        `;
+        card.addEventListener('click', () => openEditModal(t.id));
+        grid.appendChild(card);
+      });
+    }
+
+    // Add task button (always visible)
+    if (currentFilter === 'all' && !search) {
+      const addBtn = document.createElement('button');
+      addBtn.className = 'add-task-btn';
+      addBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Agregar tarea a Semana ${wi+1}`;
+      addBtn.onclick = () => openNewModal(wi);
+      grid.appendChild(addBtn);
+    }
+
+    section.appendChild(grid);
+    main.appendChild(section);
+
+    // Totals
+    const allWeekTasks = tasks.filter(t => t.week === wi);
+    totalDone += allWeekTasks.filter(t => t.status === 'done').length;
+    totalDoing += allWeekTasks.filter(t => t.status === 'doing').length;
+    totalTodo += allWeekTasks.filter(t => t.status === 'todo').length;
+  });
+
+  // Update stats
+  document.getElementById('stat-done').textContent = totalDone;
+  document.getElementById('stat-doing').textContent = totalDoing;
+  document.getElementById('stat-todo').textContent = totalTodo;
+  const total = totalDone + totalDoing + totalTodo;
+  const pct = total ? Math.round(totalDone / total * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+function openEditModal(id) {
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  editingId = id;
+  document.getElementById('modal-title').textContent = 'Editar Tarea';
+  document.getElementById('m-task').value = t.task;
+  document.getElementById('m-responsible').value = t.responsible || '';
+  document.getElementById('m-priority').value = t.priority;
+  document.getElementById('m-week').value = t.week;
+  document.getElementById('m-notes').value = t.notes || '';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// Close modal on Escape
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('modal-overlay').classList.remove('open'); });
+
+loadTasks();
+</script>
+</body>
+</html>
